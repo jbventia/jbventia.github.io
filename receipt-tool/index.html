@@ -360,8 +360,8 @@
       </div>
 
       <div class="sale-banner" role="note">
-        <div class="big" id="saleBannerBig">EXPO DAY — 10% OFF ALL PRICES</div>
-        <div class="small" id="saleBannerSmall">Sunday, November 8, 2026 only · Healthy Home Holiday Expo · The 10% discount turns on automatically on Nov 8 — regular prices until then</div>
+        <div class="big" id="saleBannerBig">POP-UP DAY — 20% OFF ALL PRICES</div>
+        <div class="small" id="saleBannerSmall">Saturday, November 28, 2026 only · Holiday Pop-Up · The 20% discount turns on automatically on Nov 28 — regular prices until then</div>
       </div>
 
       <div class="layout">
@@ -415,7 +415,7 @@
 
             <div class="ctl-row">
               <div class="ctl">
-                <label for="discountPct">Discount — 10% off auto-applies Nov 8 only</label>
+                <label for="discountPct">Discount — 20% off auto-applies Nov 28 only</label>
                 <div class="pct-wrap">
                   <input id="discountPct" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="0" />
                   <span>% off</span>
@@ -559,6 +559,12 @@
         return d.getFullYear() === 2026 && d.getMonth() === 10 && d.getDate() === 8;
       }
       function expoDefaultDiscount() { return isExpoSaleDay() ? 10 : 0; }
+      // Pop-up day sale: 20% off all prices on November 28, 2026 only (not before, not after).
+      function isPopupSaleDay(d) {
+        d = d || new Date();
+        return d.getFullYear() === 2026 && d.getMonth() === 10 && d.getDate() === 28;
+      }
+      function saleDayDiscount() { return isPopupSaleDay() ? 20 : expoDefaultDiscount(); }
 
       const $ = (s) => document.querySelector(s);
       const money = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1172,11 +1178,17 @@
 
       function init() {
         $("#catalogCount").textContent = PRODUCTS.length + " products · prices from amway.com, Oct 2026";
-        // Nov 8, 2026 expo-day sale: default the discount to 10% on that day only.
-        $("#discountPct").value = expoDefaultDiscount();
-        if (isExpoSaleDay()) {
+        // Sale days: Nov 28, 2026 pop-up = 20% off; Nov 8, 2026 expo = 10% off. Any other day = 0%.
+        $("#discountPct").value = saleDayDiscount();
+        if (isPopupSaleDay()) {
+          $("#saleBannerBig").textContent = "TODAY — POP-UP DAY — 20% OFF ALL PRICES";
+          $("#saleBannerSmall").textContent = "Saturday, November 28, 2026 only · Sale price shown on every item · 20% discount applied automatically in the totals";
+        } else if (isExpoSaleDay()) {
           $("#saleBannerBig").textContent = "TODAY — EXPO DAY — 10% OFF ALL PRICES";
           $("#saleBannerSmall").textContent = "Sunday, November 8, 2026 only · Sale price shown on every item · 10% discount applied automatically in the totals";
+        } else {
+          $("#saleBannerBig").textContent = "REGULAR PRICES";
+          $("#saleBannerSmall").textContent = "No sale today — regular prices. Sale days apply their discount automatically.";
         }
         buildChips();
         buildDiscChips();
@@ -1274,7 +1286,7 @@
           $("#iboName").value = "";
           $("#custName").value = "";
           $("#custContact").value = "";
-          $("#discountPct").value = expoDefaultDiscount();
+          $("#discountPct").value = saleDayDiscount();
           $("#sendErr").textContent = "";
           setSendStatus("");
           renderAll();
